@@ -1,0 +1,3 @@
+Tilted square lattices disprove eventual equality of broadcast densities.
+Strict inequality holds at reception thresholds 2, 6 and 10 for all t >= r+1.
+At (5,4), the best single lattice is sparser than every standard pattern.

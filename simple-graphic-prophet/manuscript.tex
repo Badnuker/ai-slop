@@ -1,0 +1,216 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\hypersetup{pdftitle={A Factor-Three Lower Bound for Non-Adaptive Prophet Inequalities on Simple Graphs},pdfauthor={}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Exp}{\mathbb{E}}
+\newcommand{\OPT}{\operatorname{OPT}}
+\newcommand{\FIX}{\operatorname{FIX}}
+\newcommand{\Bern}{\operatorname{Bern}}
+
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{1.15in}
+{\LARGE\bfseries A Factor-Three Lower Bound for Non-Adaptive\\[3pt]
+Prophet Inequalities on Simple Graphs\par}
+\vspace{0.4in}
+\begin{minipage}{0.89\textwidth}
+\begin{center}\textbf{Abstract}\end{center}
+In a graphic matroid prophet inequality, edges with independent random weights arrive in a known order, and an online algorithm must select a forest. A pure non-adaptive threshold policy fixes one threshold per edge and accepts every eligible edge that keeps the selected set acyclic. Jiang asked whether the worst-case competitive ratio of such policies on simple graphs is strictly worse than the adaptive benchmark of two. We prove a lower bound of three, even on simple chordal graphs of treewidth three. The bound means that, for every $\varepsilon>0$, there is a finite instance on which even the best randomized fixed-threshold policy has ratio greater than $3-\varepsilon$.
+
+The construction splits the one vertex shared by all parallel-edge pairs in Jiang's recursive multigraph instances. A single initial edge serves as a contraction: accepting it recovers the multigraph, and skipping it allows greedy to gain at most one additional edge. We bound the expected gain by the weight of the initial edge and show that this weight is added exactly to both the optimal fixed-threshold reward and the prophet reward. We also give exact formulas for both rewards, including a finite rational instance with ratio $52/25$.
+\end{minipage}
+\end{titlepage}
+
+\section{Introduction}
+A matroid prophet inequality compares an online selection rule with an offline optimum that sees every realized weight. Kleinberg and Weinberg~\cite{kw} gave a tight two-competitive adaptive algorithm for arbitrary matroids. For graphic matroids, a policy that fixes its thresholds in advance and uses only the original forest constraint is more restrictive. Chawla, Goldner, Karlin, and Miller~\cite{cgkm} studied this restriction, motivated in part by the use of fixed thresholds as prices. Pashkovich and Sayutina~\cite{ps} subsequently studied non-adaptive policies for minor-closed classes of matroids, including graphic matroids of simple graphs.
+
+Jiang~\cite[Table~1 and Section~5]{jiang} gives a $3+2\sqrt{2}$ upper bound for simple graphic matroids and asks whether their competitive ratio must exceed two. Jiang's lower bound approaches three on multigraphs: parallel pairs implement single-choice decisions inside recursive two-terminal gadgets. The distinction matters because replacing each parallel pair by a separate triangle can give the algorithm an additional way to earn from each pair~\cite[Appendix~C.2]{jiang}. The lower bound here instead uses a single edge for all pairs. Results that attain the factor two with fixed thresholds and a stricter feasibility constraint~\cite{kp,abdi} do not resolve Jiang's question: a pure threshold policy is required to accept an eligible edge whenever it is feasible in the \emph{original} matroid.
+
+\begin{theorem}\label{thm:main}
+For every $0<\varepsilon<1$, there is a simple chordal graph of treewidth three, a deterministic edge arrival order known to the algorithm, and independent nonnegative rational-valued edge weights for which the ratio of the expected prophet reward to the best pure non-adaptive threshold reward is greater than $3-\varepsilon$. The statement includes randomized thresholds and randomized tie-breaking. A concrete instance has ratio exactly $52/25$.
+\end{theorem}
+
+The algorithm is allowed to optimize its thresholds separately for each instance, including with full knowledge of the arrival order. Theorem~\ref{thm:main} is a lower bound, not a claim that factor three can be achieved on every simple graph. Its main ingredient is Lemma~\ref{lem:split}: contracting an initial edge provides a precise coupling, even for a policy that elects to skip that edge. We apply it to Jiang's recursive hats and derive both optima explicitly, so the proof and finite instance do not depend on the output of a numerical optimizer.
+
+\paragraph{Model.}
+Let $G$ be a graph without loops, allowing parallel edges unless stated otherwise. Each edge $e$ has an independent nonnegative random weight $X_e$. The edges arrive in a fixed known order. The prophet selects a maximum-weight forest after observing all weights, and $\OPT(G)$ denotes its expected weight. A pure threshold policy chooses thresholds in advance; on arrival an edge is accepted if and only if it passes its threshold and the accepted set remains a forest. A tie-breaking decision may use private randomness fixed before the weights are drawn. Let $\FIX(G)$ be the supremum of the expected rewards of such policies. Conditioning on the private seed reduces a bound on $\FIX$ to deterministic policies. For the finite supports used here the supremum is a maximum. When discussing a deterministic policy and fixed weights, call an edge \emph{eligible} if it passes its threshold, regardless of feasibility.
+
+\section{A single contraction edge}\label{sec:split}
+\begin{lemma}[One-edge split]\label{lem:split}
+Let $G$ be a simple graph whose first edge is $ab$ of deterministic weight $H>0$, and let $G/ab$ inherit the order and weights of all other edges. Suppose all other edges except the final edge have weights at most $H$ almost surely. Suppose the final edge is independent of all preceding weights and has mean at most $H$. Then
+\[
+    \FIX(G)=H+\FIX(G/ab),\qquad \OPT(G)=H+\OPT(G/ab).
+\]
+\end{lemma}
+
+\begin{proof}
+Fix a deterministic eligibility rule on all later edges and couple two runs by using the same realizations. One accepts $ab$; the other skips it. At every prefix, the components of a greedy forest coincide with those of the graph of eligible edges: an eligible edge either merges its two components or is already internal to one. Hence the component partition of the accepting run is that of the skipping run with the components of $a$ and $b$ merged. Before those two components join in the skipping run, any eligible edge other than the one that joins them has the same acceptance decision in both runs. The joining edge, if one occurs, is accepted only in the skipping run; from then on the partitions and decisions coincide. Thus skipping can gain from at most that one edge.
+
+Let $E$ be the event that the skipping run joins $a$ and $b$ before the final edge. On $E$ its gain from later edges is at most $H$. On $E^c$ its gain is at most the final edge weight. The event $E$ depends only on earlier weights, so the total expected gain on the later edges is at most $H\Pr(E)+H\Pr(E^c)=H$. This shows that accepting the initial edge cannot hurt in expectation. After accepting it, feasibility of the remaining edges is exactly feasibility under contraction. Optimizing the later thresholds yields the identity for $\FIX$.
+
+For each realization, a forest of the contraction lifts to a forest containing $ab$. Conversely, an optimal forest omitting $ab$ can add it if $a$ and $b$ are disconnected. If they are connected, the unique path joining them has at least two edges because $G$ is simple and $ab$ is not in the forest. At most one path edge is the final edge, so some path edge has weight at most $H$. Exchanging that edge for $ab$ does not decrease the reward. Thus there is always an optimal forest containing $ab$, proving the identity for $\OPT$ pointwise.
+\end{proof}
+
+\section{The recursive hard instances}\label{sec:gadgets}
+\paragraph{Construction.}
+We use Jiang's two-terminal recursive hats~\cite[Appendix~C.1]{jiang}, with explicit finite parameters. For $p\in(0,1)$, write $w\,\Bern(p)$ for a weight that equals $w$ with probability $p$ and zero otherwise. Let $H_0=1$, pick $p_0\in(0,1)$, and for $j\ge1$ set $H_j=N_jH_{j-1}$ and $p_j=p_{j-1}^2$, with $N_j$ a positive integer. Impose
+\begin{equation}\label{eq:condition}
+    \frac{1}{N_jp_{j-1}} + (1-p_j)^{N_j} \le p_{j-1} \qquad (1\le j\le k).
+\end{equation}
+Every stated stochastic weight is drawn independently. The depth-$j$ multigraph $G_j(s,t)$ has source $s$ and target $t$. At depth zero it consists of two parallel edges between $s$ and $t$, revealed in order with weights $H_0$ and $(H_0/p_0)\Bern(p_0)$. For $j\ge1$ introduce $N_j$ new vertices $v_i$. For each $i$ in sequence reveal a copy of $G_{j-1}(s,v_i)$, private except for its source $s$, followed by the edge $v_it$ of weight $(H_{j-1}/p_{j-1})\Bern(p_{j-1})$. A child copy and its outgoing edge constitute a \emph{hat}. Finally reveal two parallel edges between $s$ and $t$, of weights $H_j$ and $(H_j/p_j)\Bern(p_j)$, in that order. Call the final pair the \emph{brim} at depth $j$.
+
+All parallel pairs share $s$. Each vertex other than $s$ is the target of exactly one recursive copy and hence is joined to $s$ by one brim. The outgoing edges between targets form a tree rooted at $t$. Split $s$ into $a$ and $b$: attach every deterministic brim edge to $a$ and every stochastic brim edge to $b$, and leave every outgoing edge unchanged. Prepend $ab$ with deterministic weight $H_k$. Denote this graph and ordered weight instance by $G_k^+$. It is simple: each target has one edge to each hub, and the edges between targets form the tree. Both hubs are universal vertices, so any cycle of length at least four containing a hub has a chord, and a cycle avoiding both hubs is impossible. The graph has a tree decomposition with bags $\{a,b,t\}$ at the root and $\{a,b,v,\operatorname{parent}(v)\}$ at every nonroot tree vertex $v$, joined along the tree. Each bag associated with a nonroot vertex is a clique of size four. Thus the treewidth is exactly three for $k\ge1$.
+
+By~\eqref{eq:condition}, $N_j\ge1/p_{j-1}$. Inductively, every edge in $G_j$ except the last has weight at most $H_j$: the largest possible child value is $H_{j-1}/p_{j-1}\le H_j$, which also bounds the outgoing edge's possible values. The final edge has mean $H_j$. Lemma~\ref{lem:split} therefore applies to $G_k^+$, with $G_k^+/ab=G_k$ and $H=H_k$.
+
+\subsection{Exact offline optimum}
+\begin{proposition}\label{prop:offline}
+With $P_j=\OPT(G_j)/H_j$, the normalized prophet reward satisfies
+\[
+    P_0=2-p_0,\qquad P_j=P_{j-1}+3-2p_{j-1}\quad (j\ge1).
+\]
+\end{proposition}
+
+\begin{proof}
+Fix a realization. Let $D_j$ be the maximum weight of a forest keeping the terminals of a copy of $G_j$ disconnected, and $B_j$ the maximum weight in its brim. An unrestricted optimum can be chosen to contain the better brim edge. If the forest already contains the other brim edge, replace it; if the forest contains neither, insert the better one, dropping another edge on the terminal path if such a path exists. Every edge on that path has weight at most $H_j\le B_j$. Conversely, removing the chosen brim edge disconnects the terminals, as there is no alternative path in a forest. Thus the optimum is exactly $D_j+B_j$. At depth zero $D_0=0$ and $\Exp[B_0]=(2-p_0)H_0$.
+
+At depth $j\ge1$, a hat with outgoing edge weight $X$ contributes at most its child's unrestricted optimum if that edge is omitted, and at most the child's disconnected optimum plus $X$ if it is included. The second choice must keep the child terminals disconnected to prevent a path from $s$ to $t$. These per-hat optima combine: hats meet only at $s,t$, and any cycle using more than one hat would need an $s$--$t$ path in at least one of them. Hence $D_j$ is the sum over hats of their respective child values $D_{j-1}+\max\{B_{j-1},X\}$. For $p=p_{j-1}$ and $h=H_{j-1}$, the maximum is $h/p$ if either of two independent jackpots occurs and $h$ otherwise. Its mean exceeds $\Exp[B_{j-1}]$ by $h(1-p)^2$. Summing over hats and adding the new brim gives
+\[
+    P_j=P_{j-1}+(1-p_{j-1})^2+2-p_j=P_{j-1}+3-2p_{j-1},
+\]
+where the last identity uses $p_j=p_{j-1}^2$.
+\end{proof}
+
+\subsection{Exact fixed-threshold optimum}
+\begin{proposition}\label{prop:online}
+For parameters satisfying~\eqref{eq:condition}, $\FIX(G_j)=(j+1)H_j$. In addition, any \emph{deterministic} threshold policy with terminal connection probability less than $p_j$ earns at most $jH_j$ in expectation.
+\end{proposition}
+
+\begin{proof}
+Omitting eligible zero-weight edges cannot decrease reward, since deleting edges from every eligible prefix can only split its components, so every previously accepted positive edge is still accepted. This change cannot increase the final connection probability either. It suffices to prove both bounds for deterministic policies that omit zeros. Such a policy marks or ignores the sole positive atom of each edge. At depth zero, at most one parallel edge is accepted; choosing the deterministic edge or waiting for the jackpot earns expected reward $H_0=1$. Every positive-return deterministic policy connects the terminals with probability at least $p_0$.
+
+For the inductive step write $p=p_{j-1}$, $q=1-p^2$, $h=H_{j-1}$, $H=H_j=Nh$ and $N=N_j$. Call a hat \emph{risky} if its outgoing edge is marked and its isolated child joins $s$ to $v_i$ with probability at least $p$. This classification is fixed before the draws. While the child arrives, it meets the earlier graph only at $s$, so its behavior is the same as in isolation. A hat that is not risky earns at most $jh$: if the outgoing edge is ignored this follows from the child's unconditional bound; otherwise the child's low-connection bound is $(j-1)h$ and the outgoing edge has mean $h$. A nonrisky hat may still connect the terminals; we do not assume otherwise.
+
+A risky hat earns at most $(j+1)h$ if $s,t$ are disconnected on entry. In that case, it joins them with conditional probability at least $p^2$, because the outgoing edge is feasible when positive and its jackpot is independent of the child. If $s,t$ are already connected, the child joins $s$ to $v_i$ with probability at least $p$, blocking the outgoing edge in that event. The risky hat then earns at most $(j+1-p)h$. All these bounds hold conditional on the previous history by independence of the private draws.
+
+Let $m$ be the number of risky hats. In their actual arrival order the probability of still being disconnected before the $i$th risky hat is at most $q^{i-1}$; intervening hats cannot undo a connection. The probability of disconnection at the brim is at most $q^m$. Conditional on disconnection, fixed thresholds on the two brim edges earn at most $H$: accept the deterministic edge, or wait for the independent jackpot of mean $H$. The total expected reward is therefore at most
+\begin{align*}
+    (N-m)jh+\sum_{i=1}^m \bigl((j+1-p)h+q^{i-1}ph\bigr)+Hq^m
+    &=jH+m(1-p)h+\frac{h}{p}(1-q^m)+Hq^m.
+\end{align*}
+Because $H\ge h/p$, this expression is convex in $m\in[0,N]$ and has its maximum at an endpoint. At $m=0$ it equals $(j+1)H$. At $m=N$ it is at most
+\[
+    (j+1)H + H\left[-p+\frac{1}{Np}+q^N\right]\le (j+1)H
+\]
+by~\eqref{eq:condition}. For the low-connection claim, any risky hat guarantees connection by its completion with probability at least $p^2=p_j$, counting instances already connected on entry. Marking a brim edge also guarantees final connection with probability at least $p_j$, counting prior connection and using independence of the final jackpot when necessary. A policy with connection probability less than $p_j$ thus has only nonrisky hats and neither brim edge marked, for total expected reward at most $jH$. This completes the deterministic induction. Only the \emph{unconditional} upper bound is averaged over randomized policies.
+
+Taking all deterministic edges attains $(j+1)H_j$: they form a star, and the total deterministic weight at each recursion depth is $H_j$. This proves the equality.
+\end{proof}
+
+\section{The ratio and a finite witness}\label{sec:ratio}
+It follows from Lemma~\ref{lem:split} and Propositions~\ref{prop:offline} and~\ref{prop:online} that the ratio on $G_k^+$ is exactly
+\begin{equation}\label{eq:ratio}
+    \frac{\OPT(G_k^+)}{\FIX(G_k^+)}
+    =\frac{1+P_k}{k+2}
+    =\frac{3k+3-p_0-2\sum_{j=0}^{k-1}p_j}{k+2}.
+\end{equation}
+Take $p_0$ to be the reciprocal of an integer at least five and $N_j=p_{j-1}^{-3}$. These are integer branching factors. With $p=p_{j-1}$, the left side of~\eqref{eq:condition} is bounded by $p^2+\exp(-1/p)\le3p^2<p$, using $\exp(x)\ge x^2/2$ for $x>0$. For fixed $k$ the ratio tends to $3-3/(k+2)$ as $p_0\downarrow0$. Choosing $k$ first, then $p_0$, proves the asymptotic claim of Theorem~\ref{thm:main}. The weights are rational and the order deterministic for every finite member of the family.
+
+\paragraph{Finite witness.}
+Take $k=2$, $p_0=1/5$, $N_1=75$, and $N_2=2500$. Then $(p_1,p_2)=(1/25,1/625)$ and $H_2=187{,}500$. The two tests in~\eqref{eq:condition} reduce to
+\[
+    \frac{1}{15}+\left(\frac{24}{25}\right)^{75}<\frac15,
+    \qquad
+    \frac{1}{100}+\left(\frac{624}{625}\right)^{2500}<\frac1{25}.
+\]
+They hold by integer exponentiation (see Appendix~\ref{app:verify}). In this instance $P_2=183/25$. The two optima after splitting are $\OPT(G_2^+)=1{,}560{,}000$ and $\FIX(G_2^+)=750{,}000$, so the ratio is $52/25$. The target tree has $1+2500(1+75)=190{,}001$ vertices. Adding the two hubs, all hub-to-target edges, and the one joining edge gives $190{,}003$ vertices and $570{,}003$ edges. No explicit enumeration of all outcomes at this size is needed to verify the bound.
+
+\paragraph{Open question.}
+The best factor for pure fixed thresholds on all simple graphic matroids remains unresolved: the lower bound here is three, and the upper bound from Jiang~\cite[Theorem~4.6]{jiang} is $3+2\sqrt{2}$. We do not determine whether a separation above two holds at treewidth two.
+
+\appendix
+\section{Reproducing the finite witness}\label{app:verify}
+For clarity, Table~\ref{tab:order} lists every edge class and its arrival order. Distinct $u_{ji}$ and $v_j$ are tree vertices, distinct from the root $t$ and hubs $a,b$. Random weights are zero when their positive atom fails, and all stochastic atoms are independent. For reproducibility, the following Python fragment checks the finite parameter inequalities and reconstructs both exact optima from the proven recurrences. It uses only the standard library.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Arrival order & Edge & Positive value & Probability\\
+\midrule
+First & $ab$ & $187{,}500$ & $1$\\
+For each $j=1,\ldots,2500$, for each $i=1,\ldots,75$ & $au_{ji}$ & $1$ & $1$\\
+\quad in the order listed & $bu_{ji}$ & $5$ & $1/5$\\
+& $u_{ji}v_j$ & $5$ & $1/5$\\
+After the inner loop for this $j$ & $av_j$ & $75$ & $1$\\
+& $bv_j$ & $1{,}875$ & $1/25$\\
+& $v_jt$ & $1{,}875$ & $1/25$\\
+After all $j$ & $at$ & $187{,}500$ & $1$\\
+Last & $bt$ & $117{,}187{,}500$ & $1/625$\\
+\bottomrule
+\end{tabular}
+\caption{Compact explicit instance and known arrival order.}\label{tab:order}
+\end{table}
+
+\begin{verbatim}
+from fractions import Fraction as Q
+p, H = Q(1, 5), 1
+P = 2 - p
+for N in (75, 2500):
+    assert Q(1) / (N * p) + (1 - p*p)**N < p
+    P += 3 - 2*p
+    p, H = p*p, N*H
+assert ((1 + P) * H, 4 * H, (1 + P) / 4) == (1560000, 750000, Q(52, 25))
+\end{verbatim}
+
+\section*{Acknowledgments}
+OpenAI ChatGPT, accessed through the \texttt{omp} coding environment, was used to identify the research question and related work, develop the shared-hub construction and arguments, check the proofs, draft and edit the manuscript, and write verification code. This was substantive research and writing assistance, not only language editing.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{abdi}
+Hamed Abdi, Kiarash Banihashem, MohammadTaghi Hajiaghayi, and Danny Mittal.
+Optimal matroid prophets against almighty adversaries and delegation.
+\href{https://arxiv.org/abs/2611.30933v1}{arXiv:2611.30933v1}, 2026.
+
+\bibitem{cgkm}
+Shuchi Chawla, Kira Goldner, Anna R. Karlin, and J. Benjamin Miller.
+Non-adaptive matroid prophet inequalities.
+In \emph{Algorithmic Game Theory: 17th International Symposium (SAGT)}, pages 389--404. Springer, 2024.
+\href{https://doi.org/10.1007/978-3-031-71033-9_22}{doi:10.1007/978-3-031-71033-9\_22}.
+
+\bibitem{jiang}
+Tianle Jiang.
+On the cost of non-adaptivity in matroid prophet inequalities.
+\href{https://arxiv.org/abs/2607.02766v1}{arXiv:2607.02766v1}, 2026.
+
+\bibitem{kp}
+Sina Kalantarzadeh and Kanstantsin Pashkovich.
+Simple and almost non-adaptive $1/2$-approximation for matroid prophet inequalities.
+\href{https://arxiv.org/abs/2607.20269v2}{arXiv:2607.20269v2}, 2026.
+Accepted to SODA 2027.
+
+\bibitem{kw}
+Robert Kleinberg and S. Matthew Weinberg.
+Matroid prophet inequalities.
+In \emph{Proceedings of the 44th Annual ACM Symposium on Theory of Computing}, pages 123--136, 2012.
+\href{https://doi.org/10.1145/2213977.2213991}{doi:10.1145/2213977.2213991}.
+
+\bibitem{ps}
+Kanstantsin Pashkovich and Alice Sayutina.
+Non-adaptive prophet inequalities for minor-closed classes of matroids.
+\emph{Discrete Applied Mathematics}, 383:26--43, 2026.
+\href{https://doi.org/10.1016/j.dam.2025.12.001}{doi:10.1016/j.dam.2025.12.001}.
+\end{thebibliography}
+
+\end{document}

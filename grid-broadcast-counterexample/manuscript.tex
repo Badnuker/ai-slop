@@ -1,0 +1,106 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\title{Eventual equality fails for broadcast densities on the infinite grid}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+A tower of strength $t$ supplies $(t-d)_+$ units of signal to a vertex at distance $d$. Herrman and van Hintum conjectured that, on the square grid, increasing the strength by one and the required reception by two preserves the minimum tower density once the strength is sufficiently large. We show that for each reception threshold $r\in\{2,6,10\}$ the density strictly decreases under this change for every $t\ge r+1$. The proof tilts a square lattice of towers: two adjacent towers suffice away from a central box, and the sum of distances to four towers is constant inside it. At strength five and threshold four, a quotient computation gives minimum density $1/20$ among lattice translates, strictly below the standard-pattern minimum $1/18$. The infinite families do not depend on this computation.
+\end{abstract}
+\noindent\textbf{Keywords:} broadcast domination; square grid; lattice covering; domination density.\\
+\textbf{2020 Mathematics Subject Classification:} 05C69, 05C63.
+
+\section{The density comparison}
+Equip $\Z^2$ with nearest-neighbour edges, so graph distance is $\ell_1$ distance. For integers $t\ge r\ge1$, a set $T\subseteq\Z^2$ is a \emph{$(t,r)$ broadcast} if at every vertex $v$,
+\[
+  \sum_{u\in T}(t-\|u-v\|_1)_+\ge r,\qquad x_+=\max\{0,x\}.
+\]
+Write $Q_n=[-n,n]^2\cap\Z^2$ and let $\delta_{t,r}$ be the infimum, over all such $T$, of $\limsup_{n\to\infty}|T\cap Q_n|/|Q_n|$. No periodicity is imposed on this infimum.
+This convention gives the same infimum as restricting to broadcasts with an ordinary density limit. Indeed, tile the grid by copies of $Q_n$, copy the pattern $T\cap Q_n$ into each tile, and fill its inner boundary collar of width $t$ with towers. Vertices in the collar receive $t\ge r$; all other vertices keep every contributing tower from the original tile. The new broadcast is periodic with density at most $|T\cap Q_n|/|Q_n|+O(t/n)$. Taking $n\to\infty$ gives one inequality, and restriction of the infimum gives the reverse.
+
+The broadcast model originates in work of Blessing et al.~\cite{blessing}. Drews, Harris and Randolph~\cite{drews,compute} gave counterexamples to the proposed equality $\delta_{t+1,r+2}=\delta_{t,r}$ at individual parameters. An eventual version remained: for each fixed $r\ge2$, does equality hold for all sufficiently large $t$? Herrman and van Hintum posed precisely this question~\cite[preprint, Conjecture~8]{herrman}. Proposition~7 of the same preprint gives $\delta_{t+1,4}\le\delta_{t,2}$; it does not decide strictness. We prove the following.
+
+\begin{theorem}\label{thm:main}
+For $r\in\{2,6,10\}$ and every integer $t\ge r+1$, one has $\delta_{t+1,r+2}<\delta_{t,r}$. In particular, for every $t\ge3$,
+\[
+   \delta_{t+1,4}\le\frac{1}{2(t-1)^2+2}
+   <\frac{1}{2(t-1)^2}=\delta_{t,2}.
+\]
+\end{theorem}
+The last equality is the known optimal density for reception two~\cite[Theorem~2]{drews}. The construction for reception four increases the area per tower by just two vertices. This additive gain suffices to rule out equality however large $t$ becomes.
+
+\section{A square with unequal coordinate increments}
+For integers $a\ge b>0$, put $L(a,b)=\Z(a,b)+\Z(-b,a)$. It is a square lattice with index $a^2+b^2$ in $\Z^2$, hence has density $1/(a^2+b^2)$.
+
+\begin{lemma}\label{lem:square}
+Let $s$ be the tower strength. At every point of $\R^2$, towers on $L(a,b)$ deliver total signal at least $\min\{2s-a-b,4s-4a\}$ in the $\ell_1$ metric.
+\end{lemma}
+\begin{proof}
+Put $k=a-b$. A fundamental square has successive corners $A=(0,0)$, $B=(a,b)$, $C=(k,a+b)$ and $D=(-b,a)$. If a point lies in the axis-parallel rectangle with opposite corners two adjacent towers $U,V$, it lies on an $\ell_1$ geodesic between them: its distances to them sum to $a+b$. Their signals sum to at least $2s-a-b$, since truncation at zero cannot decrease the untruncated sum.
+
+Only the box $[0,k]\times[b,a]$ needs a different estimate. Indeed, a point in the fundamental square at height $y\le b$ belongs to the rectangle for $AB$ if $x\ge0$, and to that for $DA$ otherwise. The region $y\ge a$ follows by central symmetry. For $b\le y\le a$, points with $x\le0$ or $x\ge k$ lie in the rectangles for $DA$ and $BC$, respectively.
+
+Inside the box, $x$ lies between the middle two of the four abscissas $-b,0,k,a$. The sum of the four horizontal distances is $(x+b)+x+(k-x)+(a-x)=2a$. The ordinates $0,b,a,a+b$ likewise give vertical distance sum $2a$. Thus the four corner signals sum to at least $4s-4a$. Translates of the square cover the plane.
+\end{proof}
+
+For $s=t+1$, take $(a,b)=(t,t-2)$. Both terms in Lemma~\ref{lem:square} equal four. At fixed $a+b=2(t-1)$ the balanced choice $(t-1,t-1)$ has determinant $2(t-1)^2$; transferring one unit from the second increment to the first increases the determinant by two without losing reception four. This proves the displayed comparison in Theorem~\ref{thm:main}.
+
+There are finite precedents for this bound. When $t$ is odd the vertical projection of $L(t,t-2)$ has step $\gcd(t,t-2)=1$, so the lattice is standard in the sense of~\cite{compute}. For $t=3,5,\ldots,13$, Table~1 of that paper already gives our reception-four denominator. For even $t=2m$, the lattice is twice the usual demand-one lattice generated by $(m,m-1)$ and $(-(m-1),m)$; discrete coverage before dilation does not by itself give coverage at the intervening vertices. Lemma~\ref{lem:square} gives a uniform argument for both parities and arbitrarily large $t$.
+
+\section{Two more fixed thresholds}
+For completeness we recall the usable-signal bound of Shlomi~\cite[Lemma~16 and Table~1]{shlomi}. A tower's signal at a vertex can be capped at $r$ without affecting feasibility. At a given tower the sum of these capped signals over all vertices equals $\sum_{j=1}^r |B_{t-j}|$, where the integer $\ell_1$ ball of radius $m$ has $|B_m|=2m^2+2m+1$ vertices. Dividing by $r$ and summing gives
+\[
+ U(t,r)=\frac1r\sum_{j=1}^r |B_{t-j}|=2(t-r/2)^2+\frac{r^2+2}{6}.
+\]
+Only towers in $Q_{n+t-1}$ contribute to $Q_n$, so $|Q_n|\le U(t,r)\,|T\cap Q_{n+t-1}|$. Since $|Q_{n+t-1}|/|Q_n|\to1$ for fixed $t$, we obtain $\delta_{t,r}\ge 1/U(t,r)$ for arbitrary broadcasts, not just lattices.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Write $r=4q-2$, with $q\in\{1,2,3\}$. At strength $s=t+1$ choose $a=s-q$ and $b=s-3q$, which is positive for $t\ge r+1$. Lemma~\ref{lem:square} gives reception $4q=r+2$. The index of the resulting lattice is $D=2(t-r/2)^2+2q^2$. The quadratic term is the same as in the old usable-signal bound, but the constants differ:
+\[
+ D-U(t,r)=\frac{-2q^2+8q-3}{3}.
+\]
+The difference is $1,5/3,1$ for $q=1,2,3$, respectively. Hence $\delta_{t+1,r+2}\le 1/D<1/U(t,r)\le\delta_{t,r}$.\qedhere
+\end{proof}
+
+\section{A finite certificate at $(5,4)$}
+Drews et al.~\cite[Section~5, Question~(3)]{drews} asked for other parameters besides $(2,3)$ for which no standard broadcast is optimal. Their standard pattern consists of translates of $\Z(d,0)+\Z(e,1)$ and thus meets every row. For $(5,4)$ their published search~\cite[Table~1]{compute} gives best standard density $1/18$; see also~\cite[Table~3]{shlomi}. The lattice $L(4,2)$ meets only even rows and has density $1/20$. By Lemma~\ref{lem:square} it is feasible. Thus $(5,4)$ answers their question without requiring the unrestricted optimum. One can also certify optimality among all single-lattice patterns.
+
+\begin{proposition}
+Among translates of full-rank sublattices of $\Z^2$, the least density of a $(5,4)$ broadcast is $1/20$.
+\end{proposition}
+\begin{proof}[Finite verification]
+Every full-rank sublattice has a unique basis $(h,0),(e,c)$ with $h,c>0$, $0\le e<h$: take $c$ the positive generator of its vertical projection, $h$ that of its horizontal kernel, and reduce the horizontal coordinate of a lift of $c$ modulo $h$. Its index is $d=hc$. Translation does not affect the minimum received signal. Since $U(5,4)=21$, no feasible index exceeds 21. To test a basis, start $d$ counters at zero. For every $(x,y)$ with $|x|+|y|<5$, increment the counter indexed by
+\[
+ \big((x-e\lfloor y/c\rfloor)\bmod h,\ y\bmod c\big)
+\]
+by $5-|x|-|y|$. This is the coset of the displacement modulo the tower lattice. The displacements in one coset are exactly those from the towers to a vertex representing that coset; consequently each counter is the reception at such a vertex. The test is that all counters reach four. The following loops, also implemented in the accompanying \texttt{verify\_broadcast.py}, specify the entire remaining exclusion at $d=21$:
+\begin{verbatim}
+for c in (1, 3, 7, 21):
+    h = 21 // c
+    for e in range(h):
+        assert minimum_signal(signals(5), h, e, c) < 4
+\end{verbatim}
+These are $21+7+3+1=32$ bases. Index 20 is attained by $L(4,2)$, as shown above.
+\end{proof}
+The proposition excludes neither nonperiodic sets nor unions of several cosets that are not themselves lattice translates. In particular our bounds on the unrestricted density remain $1/21\le\delta_{5,4}\le1/20$.
+
+\paragraph{Research method and computational material.} An OpenAI coding assistant searched for finite-index lattice constructions and related work, generalized the candidates into the coverage lemma, derived the comparisons and wrote the standalone verifier. The verifier uses only Python's standard library. It recomputes the standard-pattern minimum and checks sample members of the infinite families by quotienting directly by the tilted basis. No computation is used in Theorem~\ref{thm:main}.
+
+\paragraph{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process.} OpenAI's coding assistant prepared the manuscript text as well as assisting the mathematical work described above. This use went beyond language editing. This is an unsigned working draft; independent human verification and author approval are not represented here.
+
+\begin{thebibliography}{9}
+\bibitem{blessing} D. Blessing, K. Johnson, C. Mauretour, E. Insko, On $(t,r)$ broadcast domination numbers of grids, \emph{Discrete Appl. Math.} 187 (2015) 19--40. \href{https://doi.org/10.1016/j.dam.2015.02.005}{doi:10.1016/j.dam.2015.02.005}.
+\bibitem{drews} B. F. Drews, P. E. Harris, T. W. Randolph, Optimal $(t,r)$ broadcasts on the infinite grid, \emph{Discrete Appl. Math.} 255 (2019) 183--197. \href{https://doi.org/10.1016/j.dam.2018.08.009}{doi:10.1016/j.dam.2018.08.009}. \href{https://arxiv.org/abs/1711.11116}{Author version}.
+\bibitem{compute} B. F. Drews, P. E. Harris, T. W. Randolph, Computing upper bounds for optimal density of $(t,r)$ broadcasts on the infinite grid, preprint (2017). \href{https://arxiv.org/abs/1712.00150}{arXiv:1712.00150}.
+\bibitem{herrman} R. Herrman, P. van Hintum, The $(t,r)$ broadcast domination number of some regular graphs, \emph{Discrete Appl. Math.} 289 (2021) 270--280. \href{https://doi.org/10.1016/j.dam.2020.11.014}{doi:10.1016/j.dam.2020.11.014}. Preprint: \emph{$(t,r)$ broadcast domination in the infinite grid}, \href{https://arxiv.org/abs/1912.11560v1}{arXiv:1912.11560v1} (2019).
+\bibitem{shlomi} T. Shlomi, Bounds on $(t,r)$ broadcast domination of $n$-dimensional grids, \emph{Discrete Math. Theor. Comput. Sci.} 24:1, article 14 (published 2023). \href{https://doi.org/10.46298/dmtcs.5732}{doi:10.46298/dmtcs.5732}.
+\end{thebibliography}
+\end{document}
